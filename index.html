@@ -2,35 +2,167 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>あと何回？</title>
+<title>あなたの人生カウンター</title>
+
+<meta property="og:title" content="あなたの人生カウンター">
+<meta property="og:description" content="人生であと何回、あの瞬間を迎えられる？">
+<meta property="og:type" content="website">
+
 <style>
-body { font-family: sans-serif; padding: 30px; }
-input { margin: 5px 0; padding: 5px; }
-button { padding: 8px 15px; margin-top: 10px; }
-.result { margin-top: 20px; font-size: 18px; }
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg,#1877f2,#42a5f5);
+    color: white;
+}
+
+.header {
+    padding: 20px;
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.card {
+    background: white;
+    color: black;
+    max-width: 500px;
+    margin: 20px auto;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.main-btn {
+    width: 100%;
+    padding: 12px;
+    background: #1877f2;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.main-btn:hover {
+    background: #166fe5;
+}
+
+.result {
+    margin-top: 20px;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+.social {
+    margin-top: 25px;
+    display: flex;
+    gap: 10px;
+}
+
+.social button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.like-btn {
+    background: #ff4d6d;
+    color: white;
+}
+
+.share-btn {
+    background: #e4e6eb;
+}
+
+.counter-box {
+    margin-top: 15px;
+    font-size: 14px;
+    text-align: center;
+    color: #555;
+}
 </style>
 </head>
 <body>
 
-<h1>あと何回？</h1>
+<div class="header">
+    あなたの人生カウンター
+</div>
 
-<label>生年月日：</label><br>
-<input type="date" id="birth"><br>
+<div class="card">
 
-<label>生きたい年齢：</label><br>
-<input type="number" id="lifeAge"><br>
+<label>🎂 生年月日</label>
+<input type="date" id="birth">
 
-<button onclick="calculate()">計算する</button>
+<label>⏳ 生きたい年齢</label>
+<input type="number" id="lifeAge">
+
+<button class="main-btn" onclick="calculate()">残り回数を計算する</button>
 
 <div class="result" id="result"></div>
 
+<div class="social">
+    <button class="like-btn" onclick="like()">❤️ いいね <span id="likeCount">0</span></button>
+    <button class="share-btn" onclick="share()">📤 シェア</button>
+</div>
+
+<div class="counter-box">
+    🔥 累計いいね数：<span id="totalLikes">0</span>
+</div>
+
+</div>
+
 <script>
+// ローカル保存いいね
+let likes = localStorage.getItem("myLikes") 
+    ? parseInt(localStorage.getItem("myLikes")) 
+    : 0;
+
+document.getElementById("likeCount").innerText = likes;
+
+// 全体いいね（簡易カウント）
+let totalLikes = localStorage.getItem("totalLikes")
+    ? parseInt(localStorage.getItem("totalLikes"))
+    : 0;
+
+document.getElementById("totalLikes").innerText = totalLikes;
+
+function like() {
+    likes++;
+    totalLikes++;
+
+    localStorage.setItem("myLikes", likes);
+    localStorage.setItem("totalLikes", totalLikes);
+
+    document.getElementById("likeCount").innerText = likes;
+    document.getElementById("totalLikes").innerText = totalLikes;
+}
+
+function share() {
+    const url = window.location.href;
+    const shareUrl =
+        "https://www.facebook.com/sharer/sharer.php?u=" +
+        encodeURIComponent(url);
+    window.open(shareUrl, "_blank");
+}
+
 function calculate() {
     const birth = new Date(document.getElementById("birth").value);
     const lifeAge = parseInt(document.getElementById("lifeAge").value);
     const today = new Date();
 
-    if (!birth || !lifeAge) {
+    if (!document.getElementById("birth").value || !lifeAge) {
         alert("入力してください");
         return;
     }
@@ -55,13 +187,13 @@ function calculate() {
     const birthdayCount = countEvent(birth.getMonth() + 1, birth.getDate());
 
     document.getElementById("result").innerHTML = `
-        🌅 初日の出 あと ${countEvent(1,1)} 回<br>
-        🌸 桜 あと ${countEvent(4,1)} 回<br>
-        🎆 花火大会 あと ${countEvent(8,1)} 回<br>
-        🍁 紅葉 あと ${countEvent(11,1)} 回<br>
-        🎄 クリスマス あと ${countEvent(12,24)} 回<br>
-        🔔 除夜の鐘 あと ${countEvent(12,31)} 回<br>
-        🎂 誕生日 あと ${birthdayCount} 回
+        🌅 初日の出 あと <b>${countEvent(1,1)}</b> 回<br>
+        🌸 桜 あと <b>${countEvent(4,1)}</b> 回<br>
+        🎆 花火大会 あと <b>${countEvent(8,1)}</b> 回<br>
+        🍁 紅葉 あと <b>${countEvent(11,1)}</b> 回<br>
+        🎄 クリスマス あと <b>${countEvent(12,24)}</b> 回<br>
+        🔔 除夜の鐘 あと <b>${countEvent(12,31)}</b> 回<br>
+        🎂 誕生日 あと <b>${birthdayCount}</b> 回
     `;
 }
 </script>
