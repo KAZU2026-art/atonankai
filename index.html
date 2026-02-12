@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>あと何回？</title>
+<style>
+body { font-family: sans-serif; padding: 30px; }
+input { margin: 5px 0; padding: 5px; }
+button { padding: 8px 15px; margin-top: 10px; }
+.result { margin-top: 20px; font-size: 18px; }
+</style>
+</head>
+<body>
+
+<h1>あと何回？</h1>
+
+<label>生年月日：</label><br>
+<input type="date" id="birth"><br>
+
+<label>生きたい年齢：</label><br>
+<input type="number" id="lifeAge"><br>
+
+<button onclick="calculate()">計算する</button>
+
+<div class="result" id="result"></div>
+
+<script>
+function calculate() {
+    const birth = new Date(document.getElementById("birth").value);
+    const lifeAge = parseInt(document.getElementById("lifeAge").value);
+    const today = new Date();
+
+    if (!birth || !lifeAge) {
+        alert("入力してください");
+        return;
+    }
+
+    const death = new Date(birth);
+    death.setFullYear(birth.getFullYear() + lifeAge);
+
+    const currentYear = today.getFullYear();
+    const deathYear = death.getFullYear();
+
+    function countEvent(month, day) {
+        let count = 0;
+        for (let y = currentYear; y <= deathYear; y++) {
+            let eventDate = new Date(y, month - 1, day);
+            if (eventDate >= today && eventDate <= death) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    const birthdayCount = countEvent(birth.getMonth() + 1, birth.getDate());
+
+    document.getElementById("result").innerHTML = `
+        🌅 初日の出 あと ${countEvent(1,1)} 回<br>
+        🌸 桜 あと ${countEvent(4,1)} 回<br>
+        🎆 花火大会 あと ${countEvent(8,1)} 回<br>
+        🍁 紅葉 あと ${countEvent(11,1)} 回<br>
+        🎄 クリスマス あと ${countEvent(12,24)} 回<br>
+        🔔 除夜の鐘 あと ${countEvent(12,31)} 回<br>
+        🎂 誕生日 あと ${birthdayCount} 回
+    `;
+}
+</script>
+
+</body>
+</html>
